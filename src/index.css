@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.scrollbar-thin-dark {
+  scrollbar-width: thin;                              /* Firefox, Chrome 121+ */
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent; /* thumb, track */
+}
+
+.scrollbar-thin-dark::-webkit-scrollbar {
+  height: 6px;                                        /* thickness of a horizontal bar */
+}
+.scrollbar-thin-dark::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin-dark::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 9999px;
+}
+.scrollbar-thin-dark::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- GPT Search button ---------- */
+.gpt-btn {
+  position: relative;
+  display: inline-flex;
+  padding: 1.5px;                      /* border thickness */
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #e50914, #ff7a59, #a855f7, #3b82f6, #e50914);
+  background-size: 300% 100%;
+  animation: gpt-border-flow 4s linear infinite;
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  box-shadow: 0 0 12px rgba(229, 9, 20, 0.35);
+  cursor: pointer;
+}
+.gpt-btn:hover {
+  transform: translateY(-1px) scale(1.04);
+  box-shadow: 0 0 22px rgba(229, 9, 20, 0.6), 0 0 36px rgba(168, 85, 247, 0.35);
+}
+.gpt-btn:active { transform: scale(0.97); }
+.gpt-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+.gpt-btn-inner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(10, 10, 10, 0.92);
+  color: #fff;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* shimmer sweep on hover */
+.gpt-btn-inner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.28) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+.gpt-btn:hover .gpt-btn-inner::after {
+  transform: translateX(120%);
+  transition: transform 0.7s ease;
+}
+
+.gpt-sparkle { animation: gpt-sparkle 2.4s ease-in-out infinite; }
+
+/* Homepage state: calmer, solid red */
+.gpt-btn--home {
+  animation: none;
+  background: #e50914;
+  box-shadow: none;
+}
+
+@keyframes gpt-border-flow {
+  to { background-position: 300% 0; }
+}
+@keyframes gpt-sparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  50%      { transform: scale(1.3) rotate(90deg); opacity: 0.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gpt-btn, .gpt-sparkle { animation: none; }
+}
