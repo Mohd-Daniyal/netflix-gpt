@@ -1,6 +1,6 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "Netflix-GPT",
+  "name": "A Netflix-style movie browser with AI-powered search.",
   "icons": [
     {
       "src": "favicon.ico",

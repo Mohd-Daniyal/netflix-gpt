@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     recommend_per_day: int = 100
     recommend_global_per_minute: int = 30
     api_per_minute: int = 120
+    environment: str = "development"
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -23,6 +24,10 @@ class Settings(BaseSettings):
     @property
     def models_list(self) -> list[str]:
         return [m.strip() for m in self.gemini_models.split(",") if m.strip()]
+    
+    @property
+    def is_production(self) -> bool:
+        return self.environment.lower() == "production"
 
 
 @lru_cache

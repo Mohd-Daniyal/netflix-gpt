@@ -1,70 +1,76 @@
-# Getting Started with Create React App
+# Netflix GPT
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A Netflix-style movie browser with AI-powered search. Describe what you feel like watching, such as "funny movies about space", and the app recommends real movies for it, with posters, trailers and details.
 
-## Available Scripts
+- **Live demo:** https://YOUR-APP.vercel.app
 
-In the project directory, you can run:
+> The backend runs on a free hosting plan that sleeps when idle, so the very first load after a quiet period can take a while (around half a minute or more) while the server wakes up.
 
-### `npm start`
+## Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **Sign up and sign in** with Firebase Authentication (email and password), with readable error messages and protected pages.
+- **Browse page** with an autoplaying, muted trailer in the hero banner and four scrollable rows: Now Playing, Popular, Top Rated and Upcoming.
+- **Movie details modal** on every poster: trailer, backdrop, rating, runtime, genres, overview and cast. Closes with Escape, the close button or a click outside.
+- **My List** (watchlist) saved per user in Firestore, with live updates across tabs and devices.
+- **AI search:** type a description, mood or genre and get recommendations as rows of real movies, powered by Google Gemini and TMDB.
+- **Responsive layout** for phones, tablets and desktops, with loading and error states.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Tech stack
 
-### `npm test`
+| Area | Technology |
+|---|---|
+| Frontend | React, React Router, Tailwind CSS |
+| State | Redux Toolkit |
+| Auth and user data | Firebase Authentication, Cloud Firestore |
+| Backend | Python 3.11, FastAPI, httpx, Pydantic |
+| AI | Google Gemini (`google-genai`) |
+| Movie data | TMDB API |
+| Hosting | Vercel (frontend), Render (backend) |
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Architecture
 
-### `npm run build`
+```mermaid
+flowchart LR
+    U["React app (Vercel)"] -->|sign in| FB["Firebase Auth"]
+    U -->|watchlist read and write| FS[("Firestore")]
+    U -->|"Bearer ID token"| API["FastAPI (Render)"]
+    API -->|movie data| TMDB["TMDB API"]
+    API -->|recommendations| GEM["Gemini API"]
+```
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The browser never talks to TMDB or Gemini directly. It sends its Firebase ID token to the FastAPI backend, which verifies the token, applies rate limits, and calls TMDB and Gemini with keys that exist only on the server. The watchlist is the one exception: it is read and written straight to Firestore, protected by Firestore security rules.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### How the AI search works
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. The user types a description in the search bar.
+2. The React app sends it to `POST /api/recommend` with the user's ID token.
+3. The backend verifies the token, checks the per-user and global rate limits, and validates and cleans the text.
+4. Gemini is asked for up to five movie titles and must answer as a JSON array of strings. If a model is busy or missing, the backend retries and falls back to the next configured model.
+5. The reply is treated as untrusted: it is parsed, validated, de-duplicated and limited to short strings.
+6. Each title is searched on TMDB in parallel, and movies without posters are dropped.
+7. The app shows one row per recommended title.
 
-### `npm run eject`
+### Prerequisites
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+- Node.js 18 or newer
+- Python 3.11 or newer
+- A [TMDB](https://www.themoviedb.org/) account and its **API Read Access Token**
+- A [Google AI Studio](https://aistudio.google.com/) Gemini API key
+- A [Firebase](https://console.firebase.google.com/) project
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Engineering notes
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Decisions that shaped the project:
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- **API keys live on a backend.** Variables prefixed `REACT_APP_` are compiled into the browser bundle, so a `.env` file alone does not hide a key. Moving TMDB and Gemini calls into FastAPI keeps both secrets server-side.
+- **Server-side token verification without a stored secret.** The backend verifies Firebase ID tokens against Google's public certificates (cached), and takes the user id from the verified token only.
+- **Layered defence against prompt injection.** Cleaned and length-limited input, instructions kept separate from user text, structured JSON output, strict validation of the model's reply, and a final step where each title is only used as a TMDB search term.
+- **Rate limiting and abuse control.** A per-user sliding window for each minute and each day, a global cap on AI searches to protect the shared quota, and caches to avoid repeat upstream calls.
+- **Resilience against an unreliable upstream.** The backend retries TMDB connection failures and limits concurrent requests; the frontend retries failed reads and handles 401, 429 and 503 responses with clear messages. Gemini calls fall back across a configurable list of models.
+- **Real-time watchlist.** A Firestore listener keeps Redux in sync, so adding a movie updates the UI immediately and across tabs, and the security rules enforce per-user access.
 
-## Learn More
+## Disclaimer and credits
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+This is an educational project and is **not affiliated with, endorsed by, or connected to Netflix**. It only imitates the look of a streaming service for learning purposes.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Movie data and images are provided by [TMDB](https://www.themoviedb.org/). This product uses the TMDB API but is not endorsed or certified by TMDB.

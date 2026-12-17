@@ -1,10 +1,7 @@
 import Header from "./Header";
-import useNowPlayingMovies from "../hooks/useNowPlayingMovies";
-import usePopularMovies from "../hooks/usePopularMovies";
-import useTopRatedMovies from "../hooks/useTopRatedMovies";
 import MainContainer from "./MainContainer";
 import SecondaryContainer from "./SecondaryContainer";
-import useUpcomingMovies from "../hooks/useUpcomingMovies";
+import useMovieLists from "../hooks/useMovieLists";
 import GptSearch from "./GptSearch";
 import MovieModal from "./MovieModal";
 import useWatchlist from "../hooks/useWatchlist";
@@ -13,10 +10,7 @@ import { useSelector } from "react-redux";
 const Browse = () => {
   const showGptSearch = useSelector((store) => store.gpt.showGptSearch);
   useWatchlist();
-  useNowPlayingMovies();
-  usePopularMovies();
-  useTopRatedMovies();
-  useUpcomingMovies();
+  useMovieLists();
   return (
     <div className="min-h-screen bg-black">
       <Header />

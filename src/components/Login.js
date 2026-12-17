@@ -9,8 +9,7 @@ import {
 import { auth } from "../utils/firebase";
 import { useDispatch } from "react-redux";
 import { addUser } from "../utils/userSlice";
-import { USER_AVATAR } from "../utils/constants";
-import { BG_IMAGE_URL } from "../utils/constants";
+import { USER_AVATAR, BG_IMAGE_URL } from "../utils/constants";
 
 const Login = () => {
   const [isSignInForm, setIsSignInForm] = React.useState(true);
@@ -58,8 +57,6 @@ const Login = () => {
             .catch((error) => {
               setErrorMsg(`Error updating profile: ${error.message}`);
             });
-          console.log(user);
-          // Redirect to the browse page
         })
         .catch((error) => {
           const errorCode = error.code;
@@ -71,17 +68,11 @@ const Login = () => {
         auth,
         email.current.value,
         password.current.value,
-      )
-        .then((userCredential) => {
-          // Signed in successfully
-          const user = userCredential.user;
-          console.log("User signed in successfully:", user.uid);
-        })
-        .catch((error) => {
-          const errorCode = error.code;
-          const errorMessage = error.message;
-          setErrorMsg(`Error [${errorCode}]: ${errorMessage}`);
-        });
+      ).catch((error) => {
+        const errorCode = error.code;
+        const errorMessage = error.message;
+        setErrorMsg(`Error [${errorCode}]: ${errorMessage}`);
+      });
     }
   };
 

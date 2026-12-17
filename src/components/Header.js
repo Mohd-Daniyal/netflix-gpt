@@ -37,8 +37,6 @@ const Header = () => {
     const unSubscribe = onAuthStateChanged(auth, (user) => {
       if (user) {
         const { uid, email, displayName, photoURL } = user;
-        console.log("User signed in:", { uid, email, displayName, photoURL });
-        user.getIdToken().then((token) => console.log("ID TOKEN:", token));
         dispatch(addUser({ uid, email, displayName, photoURL }));
         navigate("/browse");
       } else {
@@ -48,7 +46,7 @@ const Header = () => {
     });
 
     return () => unSubscribe();
-  }, []);
+  }, [dispatch, navigate]);
 
   const handleGPTSearchClick = () => {
     dispatch(toggleGptSearchView());

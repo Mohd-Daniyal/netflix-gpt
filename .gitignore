@@ -5,6 +5,15 @@
 /.pnp
 .pnp.js
 
+# firebase
+.firebase/
+firebase-debug.log*
+*-firebase-adminsdk-*.json
+serviceAccountKey.json
+
+# editor
+.vscode/
+
 # testing
 /coverage
 
